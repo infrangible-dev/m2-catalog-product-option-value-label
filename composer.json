@@ -1,11 +1,16 @@
 {
     "name": "infrangible/m2-catalog-product-option-value-label",
-    "description": "Infrangible Magento 2 Catalog Product Option Value Label",
+    "description": "Adds a prefix and a suffix text to custom option values, shown before and after the value title in drop-downs, radio buttons and checkboxes on the product page.",
     "type": "magento2-module",
     "version": "1.2.1",
     "license": "MIT",
     "keywords": [
-        "Magento"
+        "Magento",
+        "Magento 2",
+        "Adobe Commerce",
+        "Product options",
+        "prefix and suffix for option values",
+        "custom option value labels"
     ],
     "homepage": "https://github.com/infrangible-dev/m2-catalog-product-option-value-label",
     "authors": [
