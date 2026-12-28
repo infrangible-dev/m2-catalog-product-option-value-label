@@ -1,143 +1,64 @@
-<?php /** @noinspection PhpDeprecationInspection */
+<?php
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CatalogProductOptionValueLabel\Observer;
 
-use FeWeDev\Base\Arrays;
 use FeWeDev\Base\Variables;
-use Infrangible\Core\Helper\Database;
+use Infrangible\CatalogProductOptionValueLabel\Model\ValueLabel;
 use Magento\Catalog\Model\Product\Option\Value;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Magento\Store\Model\Store;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * Saves the prefix and the suffix with the option value of a product.
  */
 class ModelSaveAfter implements ObserverInterface
 {
-    /** @var Database */
-    protected $databaseHelper;
-
-    /** @var Arrays */
-    protected $arrays;
-
-    /** @var Variables */
-    protected $variables;
-
-    public function __construct(
-        Database $databaseHelper,
-        Arrays $arrays,
-        Variables $variables
-    ) {
-        $this->databaseHelper = $databaseHelper;
-        $this->arrays = $arrays;
-        $this->variables = $variables;
+    /**
+     * @param ValueLabel $valueLabel
+     * @param Variables $variables
+     */
+    public function __construct(protected ValueLabel $valueLabel, protected Variables $variables)
+    {
     }
 
     /**
-     * @throws \Exception
+     * Saves the texts for the store view, if the value has them: other code can save values without them.
+     *
+     * @param Observer $observer
+     *
+     * @return void
      */
     public function execute(Observer $observer): void
     {
-        $object = $observer->getData('object');
+        $value = $observer->getData('object');
 
-        if ($object instanceof Value) {
-            $optionTypeId = $object->getData('option_type_id');
-            $storeId = $object->getData('store_id');
-            $prefix = $object->getData('prefix');
-            $suffix = $object->getData('suffix');
+        if (! $value instanceof Value) {
+            return;
+        }
 
-            if ($this->variables->isEmpty($prefix)) {
-                $prefix = null;
+        $texts = [];
+
+        foreach (ValueLabel::FIELDS as $field) {
+            if ($value->hasData($field)) {
+                $texts[$field] = $this->variables->stringValueOrDefault($value->getData($field));
             }
+        }
 
-            if ($this->variables->isEmpty($suffix)) {
-                $suffix = null;
-            }
-
-            $isDeleteRecord = $storeId > Store::DEFAULT_STORE_ID && $prefix === null && $suffix === null;
-
-            $dbAdapter = $object->getResource()->getConnection();
-
-            $tableName = $dbAdapter->getTableName('catalog_product_option_type_label');
-
-            $query = $this->databaseHelper->select(
-                $tableName,
-                ['id', 'prefix', 'suffix']
+        if ($texts !== []) {
+            $this->valueLabel->save(
+                $this->variables->intValue($value->getId()),
+                $this->variables->intValue($value->getData('store_id') ?? Store::DEFAULT_STORE_ID),
+                $texts
             );
-
-            $query->where(
-                'option_type_id = ?',
-                $optionTypeId
-            );
-
-            $query->where(
-                'store_id  = ?',
-                $storeId
-            );
-
-            $queryResult = $this->databaseHelper->fetchRow(
-                $query,
-                $dbAdapter
-            );
-
-            if ($queryResult === null) {
-                if (! $isDeleteRecord) {
-                    $this->databaseHelper->createTableData(
-                        $dbAdapter,
-                        $tableName,
-                        [
-                            'option_type_id' => $optionTypeId,
-                            'store_id'       => $storeId,
-                            'prefix'         => $prefix,
-                            'suffix'         => $suffix
-                        ]
-                    );
-                }
-            } else {
-                $currentPrefix = $this->arrays->getValue(
-                    $queryResult,
-                    'prefix'
-                );
-
-                $currentSuffix = $this->arrays->getValue(
-                    $queryResult,
-                    'suffix'
-                );
-
-                $id = $this->arrays->getValue(
-                    $queryResult,
-                    'id'
-                );
-
-                if ($isDeleteRecord) {
-                    $this->databaseHelper->deleteTableData(
-                        $dbAdapter,
-                        $tableName,
-                        sprintf(
-                            'id = %d',
-                            $id
-                        )
-                    );
-                } elseif ($currentPrefix != $prefix || $currentSuffix != $suffix) {
-                    $this->databaseHelper->updateTableData(
-                        $dbAdapter,
-                        $tableName,
-                        [
-                            'prefix' => $prefix,
-                            'suffix' => $suffix
-                        ],
-                        sprintf(
-                            'id = %d',
-                            $id
-                        )
-                    );
-                }
-            }
         }
     }
 }

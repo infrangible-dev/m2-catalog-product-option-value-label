@@ -1,0 +1,20 @@
+{
+    "catalog_product_option_type_label": {
+        "column": {
+            "id": true,
+            "option_type_id": true,
+            "store_id": true,
+            "prefix": true,
+            "suffix": true
+        },
+        "index": {
+            "CATALOG_PRODUCT_OPTION_TYPE_LABEL_STORE_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "CATALOG_PRODUCT_OPTION_TYPE_LABEL_OPTION_TYPE_ID_STORE_ID": true,
+            "FK_29EED225EE8155CB0AF48F97C1D1A901": true,
+            "CATALOG_PRODUCT_OPTION_TYPE_LABEL_STORE_ID_STORE_STORE_ID": true
+        }
+    }
+}

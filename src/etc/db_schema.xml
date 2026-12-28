@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+
+<!--
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+-->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="catalog_product_option_type_label" resource="default" engine="innodb" comment="Prefixes and Suffixes of Product Option Values">
+        <column xsi:type="int" name="id" unsigned="true" nullable="false" identity="true" comment="ID"/>
+        <column xsi:type="int" name="option_type_id" unsigned="true" nullable="false" identity="false" comment="Option Value ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" identity="false" comment="Store ID"/>
+        <column xsi:type="varchar" name="prefix" nullable="true" length="255" comment="Prefix"/>
+        <column xsi:type="text" name="suffix" nullable="true" comment="Suffix"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="CATALOG_PRODUCT_OPTION_TYPE_LABEL_OPTION_TYPE_ID_STORE_ID">
+            <column name="option_type_id"/>
+            <column name="store_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FK_29EED225EE8155CB0AF48F97C1D1A901" table="catalog_product_option_type_label" column="option_type_id" referenceTable="catalog_product_option_type_value" referenceColumn="option_type_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="CATALOG_PRODUCT_OPTION_TYPE_LABEL_STORE_ID_STORE_STORE_ID" table="catalog_product_option_type_label" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="CATALOG_PRODUCT_OPTION_TYPE_LABEL_STORE_ID" indexType="btree">
+            <column name="store_id"/>
+        </index>
+    </table>
+</schema>

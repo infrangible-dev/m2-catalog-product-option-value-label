@@ -1,6 +1,6 @@
 /**
  * @author      Andreas Knollmann
- * @copyright   2014-2025 Softwareentwicklung Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
  * @license     http://www.opensource.org/licenses/mit-license.php MIT
  */
 
@@ -10,71 +10,92 @@ define([
 ], function ($, utils) {
     'use strict';
 
+    /**
+     * The texts of an option value.
+     *
+     * @typedef {Object} OptionValueLabel
+     * @property {String} [prefix]
+     * @property {String} [suffix]
+     */
+
     return function (widget) {
         $.widget('mage.priceOptions', widget, {
-            _applyOptionNodeFix: function applyOptionNodeFix(options) {
+            /**
+             * Adds the texts after Magento has set the titles and prices.
+             *
+             * @param {jQuery} options
+             * @private
+             */
+            _applyOptionNodeFix: function (options) {
+                const self = this;
+
                 this._super(options);
 
-                const config = this.options;
+                options.filter('select').each(function () {
+                    const optionId = utils.findOptionId(this);
 
-                options.filter('select').each(function (index, element) {
-                    const $element = $(element),
-                        optionId = utils.findOptionId($element),
-                        optionConfig = config.optionConfig && config.optionConfig[optionId];
-
-                    $element.find('option').each(function (idx, option) {
-                        const $option = $(option);
-                        const optionValue = $option.val();
-
-                        if (! optionValue && optionValue !== 0) {
-                            return;
-                        }
-
-                        const prefix = optionConfig[optionValue] ? optionConfig[optionValue].prefix : null;
-                        if (prefix) {
-                            $option.text(prefix + ' ' + $option.text());
-                        }
-
-                        const suffix = optionConfig[optionValue] ? optionConfig[optionValue].suffix : null;
-                        if (suffix) {
-                            $option.text($option.text() + ' ' + suffix);
-                        }
+                    $(this).find('option').each(function () {
+                        self._addTextsToEntry($(this), self._getValueLabel(optionId, this.value));
                     });
                 });
 
-                options.filter(':radio,:checkbox').each(function(index, element) {
-                    const $element = $(element),
-                        optionId = utils.findOptionId($element),
-                        optionValue = $element.val(),
-                        optionConfig = config.optionConfig && config.optionConfig[optionId];
-
-                    if (! optionValue && optionValue !== 0) {
-                        return;
-                    }
-
-                    const $optionTitle = $element.parent().find('label.label > span:first');
-                    const $optionPriceNotice = $element.parent().find('label.label > span.price-notice');
-
-                    const prefix = optionConfig[optionValue] ? optionConfig[optionValue].prefix : null;
-                    if (prefix) {
-                        const $optionPrefix = $('<span>', {class: 'prefix'});
-                        $optionPrefix.text(prefix);
-
-                        $optionTitle.before($optionPrefix);
-                    }
-
-                    const suffix = optionConfig[optionValue] ? optionConfig[optionValue].suffix : null;
-                    if (suffix) {
-                        const $optionSuffix = $('<span>', {class: 'suffix'});
-                        $optionSuffix.text(suffix);
-
-                        if ($optionPriceNotice.length > 0) {
-                            $optionPriceNotice.after($optionSuffix);
-                        } else {
-                            $optionTitle.after($optionSuffix);
-                        }
-                    }
+                options.filter(':radio,:checkbox').each(function () {
+                    self._addTextsToChoice(
+                        $(this).parent().find('label.label'),
+                        self._getValueLabel(utils.findOptionId(this), this.value)
+                    );
                 });
+            },
+
+            /**
+             * Returns the texts of an option value.
+             *
+             * @param {String} optionId
+             * @param {String} valueId
+             *
+             * @return {OptionValueLabel}
+             * @private
+             */
+            _getValueLabel: function (optionId, valueId) {
+                const optionConfig = this.options.optionConfig && this.options.optionConfig[optionId];
+
+                return valueId && optionConfig && optionConfig[valueId] || {};
+            },
+
+            /**
+             * Adds the texts to an entry of a drop-down.
+             *
+             * @param {jQuery} entry
+             * @param {OptionValueLabel} valueLabel
+             * @private
+             */
+            _addTextsToEntry: function (entry, valueLabel) {
+                if (valueLabel.prefix || valueLabel.suffix) {
+                    entry.text([valueLabel.prefix, entry.text().trim(), valueLabel.suffix].filter(Boolean).join(' '));
+                }
+            },
+
+            /**
+             * Adds the texts to the label of a radio button or a checkbox.
+             *
+             * @param {jQuery} label
+             * @param {OptionValueLabel} valueLabel
+             * @private
+             */
+            _addTextsToChoice: function (label, valueLabel) {
+                const title = label.children('span').first(),
+                    price = label.children('span.price-notice');
+
+                if (valueLabel.prefix) {
+                    title.before($('<span>', { class: 'prefix', text: valueLabel.prefix }), ' ');
+                }
+
+                if (valueLabel.suffix) {
+                    (price.length > 0 ? price : title).after(' ', $('<span>', {
+                        class: 'suffix',
+                        text: valueLabel.suffix
+                    }));
+                }
             }
         });
 
