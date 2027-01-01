@@ -25,6 +25,12 @@ text is shown there.
 - HTML in the texts is shown as text.
 - The module is made for Luma and themes that are based on it.
 
+## Hyvä
+
+For stores with a Hyvä theme, install
+[Infrangible Catalog Product Option Value Label Hyvä](https://www.infrangible.dev/modules/catalog-product-option-value-label-hyva)
+(`infrangible/m2-catalog-product-option-value-label-hyva`) as well.
+
 ## Requirements
 
 - Magento Open Source or Adobe Commerce 2.4.6 or newer
